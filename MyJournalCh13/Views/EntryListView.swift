@@ -142,11 +142,12 @@ struct EntryListView:View {
         // paper color background
         .scrollContentBackground(.hidden)
         .background(Color.orange.opacity(0.1))
-        .navigationTitle(selectedCategory == "All" ? "Letters to Future Me" : selectedCategory)
+        .navigationTitle(selectedCategory == "All" ? "My Letters" : selectedCategory)
         .onAppear{
             addSampleLetters()
         }
-        .searchable(text: $searchText, prompt: "Search letters")
+        // the search bar is always visible under the title
+        .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search letters")
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 EditButton()

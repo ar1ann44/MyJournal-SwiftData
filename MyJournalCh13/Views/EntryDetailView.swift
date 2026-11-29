@@ -56,8 +56,8 @@ struct EntryDetailView:View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding()
-            // white paper with a little shadow
-            .background(.white)
+            // paper with a little shadow (white in light mode, dark gray in dark mode)
+            .background(Color(.secondarySystemGroupedBackground))
             .clipShape(RoundedRectangle(cornerRadius: 16))
             .shadow(radius: 5)
             .padding()
@@ -65,6 +65,8 @@ struct EntryDetailView:View {
         .background(Color.orange.opacity(0.1))
         .navigationTitle("Letter")
         .navigationBarTitleDisplayMode(.inline)
+        // hide the tabs here so the Archive and Delete buttons can be seen
+        .toolbar(.hidden, for: .tabBar)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Edit"){ showingEdit = true }

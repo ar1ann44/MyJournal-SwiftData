@@ -19,6 +19,9 @@ struct AddEntryView:View {
     @State var entryBody: String = ""
     @State var isFavorite:Bool = false
     @State var category:String = "Personal"
+
+    // setting from the profile: category for new letters
+    @AppStorage("defaultCategory") var defaultCategory: String = "Personal"
     
     let entry:JournalEntry?
     
@@ -86,7 +89,11 @@ struct AddEntryView:View {
         .scrollContentBackground(.hidden)
         .background(Color.orange.opacity(0.1))
         .onAppear{
-            guard let entry else { return }
+            // new letter: start with the default category from the profile
+            guard let entry else {
+                category = defaultCategory
+                return
+            }
             
             title = entry.title
             entryBody = entry.body

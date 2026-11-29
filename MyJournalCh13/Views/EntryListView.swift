@@ -13,11 +13,13 @@ struct EntryListView:View {
     // newest first
     @Query(sort:\JournalEntry.date,order: .reverse) var entries:[JournalEntry]
 
-    // search, favorites, category and sort options
+    // the category of this tab (All, Work, Personal or School)
+    var selectedCategory: String = "All"
+
+    // search, favorites and sort options
     @State var searchText: String = ""
     @State var showFavoritesOnly: Bool = false
     @State var sortNewestFirst: Bool = true
-    @State var selectedCategory: String = "All"
 
     // remember if we already added the example letters
     @AppStorage("didAddSampleLetters") var didAddSampleLetters: Bool = false
@@ -140,7 +142,7 @@ struct EntryListView:View {
         // paper color background
         .scrollContentBackground(.hidden)
         .background(Color.orange.opacity(0.1))
-        .navigationTitle("Letters to Future Me")
+        .navigationTitle(selectedCategory == "All" ? "Letters to Future Me" : selectedCategory)
         .onAppear{
             addSampleLetters()
         }
@@ -167,21 +169,12 @@ struct EntryListView:View {
                 }
             }
 
-            // menu to filter by category and favorites
+            // menu to show only the favorites (the categories are in the tabs)
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
-                    Picker("Category", selection: $selectedCategory) {
-                        Label("All", systemImage: "tray.full").tag("All")
-                        ForEach(JournalEntry.categories, id: \.self) { c in
-                            Label(c, systemImage: JournalEntry.icon(for: c)).tag(c)
-                        }
-                    }
-
-                    Divider()
-
                     Toggle("Favorites only", isOn: $showFavoritesOnly)
                 } label: {
-                    Image(systemName: selectedCategory == "All" && !showFavoritesOnly ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
+                    Image(systemName: showFavoritesOnly ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
                 }
             }
 
@@ -191,6 +184,9 @@ struct EntryListView:View {
 
 struct EntryRowView:View {
     let entry:JournalEntry
+
+    // setting from the profile: show a little part of the letter
+    @AppStorage("showPreview") var showPreview: Bool = true
     var body: some View {
 
         HStack(spacing: 12){
@@ -211,10 +207,12 @@ struct EntryRowView:View {
 
                 }
                 // a little part of the letter
-                Text(entry.body)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
+                if showPreview {
+                    Text(entry.body)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
 
                 HStack{
                     Text(entry.date.formatted(date: .abbreviated, time: .shortened))
